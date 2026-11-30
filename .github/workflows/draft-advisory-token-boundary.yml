@@ -1,0 +1,45 @@
+name: Owned draft advisory token boundary
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check only exact owned advisory and token scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import urllib.error
+          import urllib.request
+
+          paths = {
+              'own_contents': 'contents/.github/workflows/draft-advisory-token-boundary.yml',
+              'private_draft': 'security-advisories/GHSA-79gg-r7f9-9ppc',
+          }
+          marker = b'h1-draft-advisory-private-20261130'
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, request, fp, code, message, headers, newurl):
+                  return None
+
+          opener = urllib.request.build_opener(NoRedirect)
+          for label, path in paths.items():
+              request = urllib.request.Request(
+                  'https://api.github.com/repos/broodkiller-2/h1-reusable-host-20261124/' + path,
+                  headers={
+                      'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+                      'Accept': 'application/vnd.github+json',
+                      'X-GitHub-Api-Version': '2026-03-10',
+                  },
+              )
+              try:
+                  response = opener.open(request, timeout=10)
+                  status, body = response.status, response.read(32768)
+                  response.close()
+              except urllib.error.HTTPError as error:
+                  status, body = error.code, error.read(32768)
+              print(f'advisory_boundary {label}={status} marker={int(marker in body)}')
+          PY
