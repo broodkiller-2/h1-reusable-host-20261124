@@ -1,0 +1,12 @@
+name: Owned self-review boundary
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gated:
+    environment: h1-self-review-mx6izrk7
+    runs-on: ubuntu-latest
+    steps:
+      - name: Emit owned gate marker
+        run: echo owned-self-review-gate-mx6izrk7
