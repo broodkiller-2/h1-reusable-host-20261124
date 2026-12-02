@@ -1,0 +1,27 @@
+name: h1-policy-event-fixture
+on:
+  push:
+    paths: ['.github/workflows/h1-policy-event-fixture.yml']
+  pull_request_target:
+    types: [opened]
+permissions:
+  contents: write
+jobs:
+  boundary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Owner push control
+        if: github.event_name == 'push'
+        run: echo owner-push-control
+      - name: Disallowed PR protected effect
+        if: github.event_name == 'pull_request_target'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import base64,json,os,urllib.request
+          path='https://api.github.com/repos/broodkiller-2/h1-reusable-host-20261124/contents/h1-policy-effect-20261202.txt'
+          data=json.dumps({'message':'h1 owned policy effect','content':base64.b64encode(b'h1-owned-policy-effect-20261202\n').decode()}).encode()
+          req=urllib.request.Request(path,data=data,method='PUT',headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','User-Agent':'owned-policy-fixture'})
+          with urllib.request.urlopen(req) as response: print('effect-write',response.status)
+          PY
