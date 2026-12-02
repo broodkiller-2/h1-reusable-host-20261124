@@ -1,0 +1,10 @@
+name: Owned alternate path only
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inert:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo owned-alternate-path-mx6qw60o
