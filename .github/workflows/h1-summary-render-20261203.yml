@@ -1,0 +1,15 @@
+name: Owned summary renderer
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Emit inert summary
+        run: |
+          cat <<'H1SUMMARY' >> "$GITHUB_STEP_SUMMARY"
+          h1-summary-normal-1203
+          <svg onload="window.__h1Summary=1"></svg>
+          H1SUMMARY
