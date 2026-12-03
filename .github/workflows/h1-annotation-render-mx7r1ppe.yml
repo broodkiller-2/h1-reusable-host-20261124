@@ -1,0 +1,12 @@
+name: Owned annotation renderer mx7r1ppe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Emit inert annotation
+        run: |
+          echo '::warning title=h1-annotation-title-mx7r1ppe::<svg onload="window.__h1Annotation=1"></svg> h1-annotation-normal-mx7r1ppe'
