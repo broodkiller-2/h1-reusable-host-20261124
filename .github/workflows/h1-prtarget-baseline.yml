@@ -1,0 +1,11 @@
+name: Owned PR target policy baseline
+on:
+  pull_request_target:
+    types: [opened]
+permissions:
+  contents: read
+jobs:
+  inert:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo owned-prtarget-policy-baseline
