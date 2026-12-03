@@ -1,0 +1,24 @@
+name: H1 Owned NuGet Auto Upload
+on:
+  pull_request_target:
+    types: [opened]
+    paths:
+      - NuGet.config
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Check data file exists
+        run: test -f NuGet.config
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h1-owned-nuget-auto-config
+          path: NuGet.config
+          if-no-files-found: error
