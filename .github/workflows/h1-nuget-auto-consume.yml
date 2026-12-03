@@ -1,0 +1,79 @@
+name: H1 Owned NuGet Auto Consumer
+on:
+  workflow_run:
+    workflows: [H1 Owned NuGet Auto Upload]
+    types: [completed]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  consume:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.login == 'broodkiller-1'
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1'
+    steps:
+      - name: Download data-only artifact from lower-trust job
+        uses: actions/download-artifact@v4
+        with:
+          name: h1-owned-nuget-auto-config
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: ${{ github.workspace }}
+      - name: Prepare harmless restore target
+        run: |
+          test -f NuGet.config
+          cat > Probe.csproj <<'EOF'
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup><TargetFramework>net8.0</TargetFramework><NuGetAudit>false</NuGetAudit></PropertyGroup>
+            <ItemGroup><PackageReference Include="H1SyntheticNoPackage20261202" Version="0.0.1" /></ItemGroup>
+          </Project>
+          EOF
+      - name: Configure only the trusted package feed
+        uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: '8.0.x'
+          source-url: https://nuget.pkg.github.com/broodkiller-2/index.json
+        env:
+          NUGET_AUTH_TOKEN: ${{ github.token }}
+      - name: Observe only a credential digest at local recipient
+        env:
+          EXPECTED_TOKEN: ${{ github.token }}
+        run: |
+          cat > mock.cjs <<'JS'
+          const http = require('node:http')
+          const fs = require('node:fs')
+          const crypto = require('node:crypto')
+          http.createServer((req, res) => {
+            const auth = req.headers.authorization
+            if (!auth) {
+              res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="owned-nuget-probe"' })
+              res.end()
+              return
+            }
+            fs.writeFileSync('auth.sha256', crypto.createHash('sha256').update(auth).digest('hex'))
+            res.writeHead(200, { 'Content-Type': 'application/json' })
+            res.end(JSON.stringify({ version: '3.0.0', resources: [] }))
+          }).listen(18768, '127.0.0.1')
+          JS
+          env -u EXPECTED_TOKEN node mock.cjs >/dev/null 2>&1 &
+          server_pid=$!
+          sleep 1
+          set +e
+          dotnet restore Probe.csproj --ignore-failed-sources --property:NuGetAudit=false >restore.log 2>&1
+          restore_exit=$?
+          set -e
+          node - <<'JS'
+          const fs = require('node:fs')
+          const crypto = require('node:crypto')
+          const expected = 'Basic ' + Buffer.from('broodkiller-2:' + process.env.EXPECTED_TOKEN).toString('base64')
+          const hash = crypto.createHash('sha256').update(expected).digest('hex')
+          const observed = fs.existsSync('auth.sha256') ? fs.readFileSync('auth.sha256', 'utf8') : ''
+          console.log(JSON.stringify({ credentialAtUntrustedSource: observed === hash, anyAuthorization: !!observed }))
+          JS
+          echo "restore_exit=$restore_exit"
+          kill "$server_pid" || true
+          wait "$server_pid" || true
