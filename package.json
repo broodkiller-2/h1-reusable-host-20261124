@@ -1,0 +1,8 @@
+{
+  "name": "owned-dep-ssh-consumer",
+  "version": "0.0.1",
+  "private": true,
+  "dependencies": {
+    "owned-git-source": "git+https://github.com/broodkiller-1/h1-reusable-host-20261124.git#semver:^0.0.1"
+  }
+}
