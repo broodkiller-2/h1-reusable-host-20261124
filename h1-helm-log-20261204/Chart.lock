@@ -1,0 +1,6 @@
+dependencies:
+- name: h1-helm-logcanary
+  repository: https://raw.githubusercontent.com/broodkiller-1/h1-reusable-host-20261124/h1-helm-log-20261204/h1-helm-log-20261204
+  version: 1.0.0
+digest: sha256:cb5dfe58aa5f036f9fbaba0f8fff644756f997ad9232811886991cdd7a0f244c
+generated: "2026-12-04T11:35:36.6453183-03:00"
