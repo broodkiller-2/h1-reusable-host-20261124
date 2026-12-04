@@ -1,6 +1,0 @@
-dependencies:
-- name: h1-helm-internalcanary
-  repository: https://raw.githubusercontent.com/broodkiller-1/h1-reusable-host-20261124/h1-helm-internal-20261204/h1-helm-internal-20261204
-  version: 1.0.0
-digest: sha256:fa167021b9bcbac0aa2941654b90ff6913681003f8314070d4dfc5894d377dbb
-generated: "2026-12-04T11:41:16.4241449-03:00"
