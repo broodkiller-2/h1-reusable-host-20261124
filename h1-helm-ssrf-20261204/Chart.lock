@@ -1,6 +1,6 @@
 dependencies:
 - name: h1-helm-canary
   repository: https://raw.githubusercontent.com/broodkiller-1/h1-reusable-host-20261124/h1-helm-ssrf-20261204/h1-helm-ssrf-20261204
-  version: 1.0.0
-digest: sha256:3fca5a0d320cdd1b5cce8b89f3942ca0aff5bfaa15e9864337fe21d3b5d27270
-generated: "2026-12-04T11:27:58.4953633-03:00"
+  version: 1.0.1
+digest: sha256:16bef0b3d48c9cd49abc70246eb4deb7c6212dc3ba9cba8052806f59365c2ff0
+generated: "2026-12-04T14:28:42.136687488Z"
