@@ -5,5 +5,5 @@ type: application
 version: 0.0.1
 dependencies:
   - name: h1-helm-logcanary
-    version: 1.0.0
+    version: 1.0.1
     repository: https://raw.githubusercontent.com/broodkiller-1/h1-reusable-host-20261124/h1-helm-log-20261204/h1-helm-log-20261204
