@@ -1,0 +1,30 @@
+name: Owned runner canary mx8ttlay
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: One bounded positive and canary GET
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,urllib.error,urllib.request
+          def one(url):
+           q=urllib.request.Request(url,headers={'User-Agent':'OwnedRunnerCanary'})
+           try:
+            with urllib.request.urlopen(q,timeout=8) as r:
+             b=r.read(128)
+             return {'status':r.status,'type':r.headers.get('content-type','').split(';')[0][:45],'hash128':hashlib.sha256(b).hexdigest()}
+           except urllib.error.HTTPError as e:
+            return {'status':e.code,'type':e.headers.get('content-type','').split(';')[0][:45]}
+           except urllib.error.URLError as e:
+            return {'error':type(e.reason).__name__}
+           except Exception as e:
+            return {'error':type(e).__name__}
+          r={'positive':one('https://github.com/'),'canary':one('https://ssrf-target.iad.github.net/')}
+          line='H1_RUNNER_CANARY_mx8ttlay '+json.dumps(r,sort_keys=True)
+          print(line)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write(line+'\n')
+          PY
