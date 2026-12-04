@@ -1,0 +1,6 @@
+version: 2
+updates:
+  - package-ecosystem: helm
+    directory: /h1-helm-ssrf-20261204
+    schedule:
+      interval: daily
