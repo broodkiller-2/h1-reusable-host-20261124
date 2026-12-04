@@ -1,0 +1,14 @@
+name: Owned SHA256 action pin check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Execute exact owned action commit
+        uses: broodkiller-1/h1-sha256-action-pin-20261204@7a93ab02552158997d48658191f22f9e8d0e5f2124e568fa60b6f5d23e40f17f
+      - name: Reached end
+        run: echo OWNED_PIN_WORKFLOW_REACHED_20261204
