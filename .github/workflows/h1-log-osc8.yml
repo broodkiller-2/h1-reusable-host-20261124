@@ -1,0 +1,15 @@
+name: Owned OSC8 log rendering control
+on:
+  push:
+    paths:
+      - .github/workflows/h1-log-osc8.yml
+permissions: {}
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Emit inert log markers
+        run: |
+          printf 'H1_LOG_PLAIN_CONTROL_20261204\n'
+          printf '\033]8;;javascript:window.__h1LogMarker=1\007H1_LOG_OSC8_LINK\033]8;;\007\n'
+          printf '<svg onload=window.__h1LogSvg=1></svg>\n'
