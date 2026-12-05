@@ -1,0 +1,9 @@
+name: H1 safe parser control
+description: Synthetic owned issue form
+body:
+  - type: input
+    id: marker
+    attributes:
+      label: Marker
+    validations:
+      required: false
