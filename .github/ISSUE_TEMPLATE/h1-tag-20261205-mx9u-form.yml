@@ -1,0 +1,9 @@
+name: !ruby/regexp /H1_SAFE_MARKER/
+description: Synthetic owned issue form
+body:
+  - type: input
+    id: marker
+    attributes:
+      label: Marker
+    validations:
+      required: false
