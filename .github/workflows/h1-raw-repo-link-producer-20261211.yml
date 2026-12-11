@@ -1,6 +1,6 @@
 name: H1 raw tracked link producer 20261211
 on:
-  pull_request_target:
+  pull_request:
     types: [edited]
 permissions: {}
 jobs:
