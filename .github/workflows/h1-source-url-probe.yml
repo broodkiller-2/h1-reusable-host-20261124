@@ -1,0 +1,53 @@
+name: h1 source url projection probe
+on:
+  push:
+    paths:
+      - .github/workflows/h1-source-url-probe.yml
+permissions:
+  contents: write
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Submit inert dependency snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node <<'NODE'
+          const body = {
+            version: 0,
+            sha: process.env.GITHUB_SHA,
+            ref: process.env.GITHUB_REF,
+            job: {correlator: 'h1-source-url-probe-20261211', id: process.env.GITHUB_RUN_ID},
+            detector: {name: 'h1-owned-source-url-probe', version: '1', url: 'https://example.invalid/'},
+            scanned: new Date().toISOString(),
+            manifests: {
+              'h1-owned-probe': {
+                name: 'h1-owned-probe',
+                resolved: {
+                  'h1-source-probe-20261211': {
+                    package_url: 'pkg:npm/h1-source-probe-20261211@0.0.0',
+                    relationship: 'direct',
+                    metadata: {source_url: 'https://example.invalid/h1-source-probe-20261211'}
+                  }
+                }
+              }
+            }
+          };
+          fetch('https://api.github.com/repos/broodkiller-2/h1-reusable-host-20261124/dependency-graph/snapshots', {
+            method: 'POST',
+            headers: {
+              Accept: 'application/vnd.github+json',
+              Authorization: 'Bearer ' + process.env.GH_TOKEN,
+              'X-GitHub-Api-Version': '2026-03-10',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+          }).then(async response => {
+            console.log('snapshot_status=' + response.status);
+            if (!response.ok) process.exitCode = 1;
+          }).catch(error => {
+            console.log('snapshot_error=' + error.name);
+            process.exitCode = 1;
+          });
+          NODE
