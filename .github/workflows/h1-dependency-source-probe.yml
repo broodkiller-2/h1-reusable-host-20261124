@@ -1,0 +1,51 @@
+name: h1 dependency source projection probe
+on:
+  push:
+    paths:
+      - .github/workflows/h1-dependency-source-probe.yml
+permissions:
+  contents: write
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Submit one benign dependency snapshot
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node <<'NODE'
+          const body = {
+            version: 0,
+            sha: process.env.GITHUB_SHA,
+            ref: process.env.GITHUB_REF,
+            job: { id: process.env.GITHUB_RUN_ID, correlator: "h1-source-url-probe-20261211" },
+            detector: { name: "h1-owned-source-url-probe", version: "1.0.0", url: "https://github.com/broodkiller-2/h1-reusable-host-20261124" },
+            scanned: new Date().toISOString(),
+            manifests: {
+              "h1-source-url-probe.json": {
+                name: "h1-source-url-probe.json",
+                resolved: {
+                  "h1-source-url-probe": {
+                    package_url: "pkg:npm/h1-source-url-probe@1.0.0",
+                    relationship: "direct",
+                    metadata: { source_url: "https://example.invalid/h1-source-url-probe-20261211" }
+                  }
+                }
+              }
+            }
+          };
+          fetch("https://api.github.com/repos/" + process.env.GITHUB_REPOSITORY + "/dependency-graph/snapshots", {
+            method: "POST",
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": "Bearer " + process.env.GITHUB_TOKEN,
+              "X-GitHub-Api-Version": "2022-11-28",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body)
+          }).then(async response => {
+            console.log("snapshot_status=" + response.status);
+            if (!response.ok) process.exitCode = 1;
+          }).catch(error => { console.log("snapshot_error=" + error.name); process.exitCode = 1; });
+          NODE
