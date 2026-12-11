@@ -27,6 +27,7 @@ jobs:
                 name: "h1-source-url-probe.json",
                 resolved: {}
               }
+            }
           };
           fetch("https://api.github.com/repos/" + process.env.GITHUB_REPOSITORY + "/dependency-graph/snapshots", {
             method: "POST",
