@@ -1,0 +1,68 @@
+name: H1 owned public prerelease proof 20261211
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Owned synthetic proof or cleanup
+        required: true
+        type: choice
+        options: [prove, cleanup]
+permissions: {}
+jobs:
+  prove:
+    if: inputs.operation == 'prove'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify tracked protected input
+        shell: bash
+        run: |
+          test -L sink/h1-upload-control-broodkiller-1-20261127.txt
+          test "$(readlink sink/h1-upload-control-broodkiller-1-20261127.txt)" = '../outside/config.txt'
+          test "$(cat outside/config.txt)" = 'TRUSTED_RELEASE_CONTROL_20261211'
+          echo 'tracked_input_control=true'
+      - name: Create owned public synthetic prerelease
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create h1-raw-public-impact-20261211 --repo "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" --title 'Owned temporary synthetic proof' --notes 'Temporary owned security test; inert marker only.'
+          echo 'public_prerelease_created=true'
+      - name: Download untrusted cross-job artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: h1-upload-control-broodkiller-1-20261127.txt
+          path: sink
+          github-token: ${{ github.token }}
+          repository: broodkiller-2/h1-reusable-host-20261124
+          run-id: 48764404112
+      - name: Upload protected-named public prerelease asset
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(cat outside/config.txt)" = 'h1-owned-upload-control-20261127'
+          echo 'protected_input_overwritten=true'
+          sha256sum outside/config.txt | cut -d ' ' -f 1 | sed 's/^/protected_input_sha256=/'
+          gh release upload h1-raw-public-impact-20261211 outside/config.txt --repo "$GITHUB_REPOSITORY"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/h1-raw-public-impact-20261211" --jq '.assets[] | "asset_id=\(.id) name=\(.name) digest=\(.digest)"'
+  cleanup:
+    if: inputs.operation == 'cleanup'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - name: Delete only owned public synthetic prerelease and tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete h1-raw-public-impact-20261211 --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
+          echo 'synthetic_public_release_and_tag_deleted=true'
