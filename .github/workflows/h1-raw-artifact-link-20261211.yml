@@ -1,0 +1,59 @@
+name: H1 owned raw artifact link control
+on:
+  push:
+    paths:
+      - .github/workflows/h1-raw-artifact-link-20261211.yml
+permissions: {}
+jobs:
+  producer:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Write inert source file
+        shell: bash
+        run: printf 'H1_RAW_ARTIFACT_OWNED_MARKER_20261211\n' > link
+      - name: Upload direct file
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: link
+          archive: false
+          retention-days: 1
+  consumer:
+    needs: producer
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Prepare linked and fresh destinations
+        shell: bash
+        run: |
+          mkdir -p sink outside fresh
+          printf 'TRUSTED_BEFORE\n' > outside/marker.txt
+          ln -s ../outside/marker.txt sink/link
+      - name: Download to linked destination
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: link
+          path: sink
+      - name: Check linked destination
+        shell: bash
+        run: |
+          if [ "$(cat outside/marker.txt)" = "H1_RAW_ARTIFACT_OWNED_MARKER_20261211" ]; then
+            echo "linked_outside_overwritten=true"
+          else
+            echo "linked_outside_overwritten=false"
+          fi
+          printf 'TRUSTED_BEFORE\n' > outside/marker.txt
+      - name: Download to fresh destination
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: link
+          path: fresh
+      - name: Check fresh control
+        shell: bash
+        run: |
+          test "$(cat fresh/link)" = "H1_RAW_ARTIFACT_OWNED_MARKER_20261211"
+          test "$(cat outside/marker.txt)" = "TRUSTED_BEFORE"
+          echo "fresh_inside_written=true"
+          echo "fresh_outside_unchanged=true"
