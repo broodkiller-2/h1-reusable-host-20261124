@@ -25,15 +25,8 @@ jobs:
             manifests: {
               "h1-source-url-probe.json": {
                 name: "h1-source-url-probe.json",
-                resolved: {
-                  "h1-source-url-probe": {
-                    package_url: "pkg:npm/h1-source-url-probe@1.0.0",
-                    relationship: "direct",
-                    metadata: { source_url: "https://example.invalid/h1-source-url-probe-20261211" }
-                  }
-                }
+                resolved: {}
               }
-            }
           };
           fetch("https://api.github.com/repos/" + process.env.GITHUB_REPOSITORY + "/dependency-graph/snapshots", {
             method: "POST",
