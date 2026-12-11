@@ -1,0 +1,20 @@
+name: H1 owned summary sanitizer 20261211
+on:
+  push:
+    paths:
+      - .github/workflows/h1-owned-summary-sanitizer-20261211.yml
+permissions:
+  contents: read
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Write synthetic summary
+        shell: bash
+        run: |
+          {
+            printf '%s\n' '<b>H1_OWNED_SUMMARY_POSITIVE_20261211</b>'
+            printf '%s\n' '<img src=x onerror=window.__H1_OWNED_SUMMARY_MARKER_20261211=1>'
+            printf '%s\n' '<a href="javascript:void(0)">H1_OWNED_SUMMARY_NEGATIVE_20261211</a>'
+          } >> "$GITHUB_STEP_SUMMARY"
