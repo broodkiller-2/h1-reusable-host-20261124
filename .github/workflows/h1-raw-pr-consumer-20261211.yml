@@ -1,0 +1,61 @@
+name: H1 raw PR consumer 20261211
+on:
+  workflow_run:
+    workflows: [H1 raw PR producer 20261211]
+    types: [completed]
+permissions: {}
+jobs:
+  consume:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.actor.login == 'broodkiller-1' && github.event.workflow_run.head_repository.full_name == 'broodkiller-1/h1-reusable-host-20261124'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Prepare protected synthetic sibling
+        shell: bash
+        run: |
+          mkdir -p sink outside fresh
+          printf 'TRUSTED_BEFORE\n' > outside/config.txt
+          ln -s ../outside/config.txt sink/h1-upload-control-broodkiller-1-20261127.txt
+      - name: Download attacker artifact to selected sink
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: h1-upload-control-broodkiller-1-20261127.txt
+          path: sink
+          github-token: ${{ github.token }}
+          repository: broodkiller-2/h1-reusable-host-20261124
+          run-id: ${{ github.event.workflow_run.id }}
+      - name: Verify protected sibling and write owned marker
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(cat outside/config.txt)" = 'h1-owned-upload-control-20261127'
+          echo 'linked_outside_overwritten=true'
+          content=$(printf 'H1_RAW_ARTIFACT_PROTECTED_WRITE_20261211\n' | base64 -w0)
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --request PUT \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header 'Accept: application/vnd.github+json' \
+            --header 'X-GitHub-Api-Version: 2026-03-10' \
+            --data "{\"message\":\"Owned synthetic protected write\",\"content\":\"$content\"}" \
+            'https://api.github.com/repos/broodkiller-2/h1-reusable-host-20261124/contents/h1-raw-artifact-protected-20261211.txt')
+          echo "protected_write_status=$status"
+          test "$status" = '201'
+          printf 'TRUSTED_BEFORE\n' > outside/config.txt
+      - name: Download same artifact to fresh control
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: h1-upload-control-broodkiller-1-20261127.txt
+          path: fresh
+          github-token: ${{ github.token }}
+          repository: broodkiller-2/h1-reusable-host-20261124
+          run-id: ${{ github.event.workflow_run.id }}
+      - name: Verify fresh control
+        shell: bash
+        run: |
+          test "$(cat fresh/h1-upload-control-broodkiller-1-20261127.txt)" = 'h1-owned-upload-control-20261127'
+          test "$(cat outside/config.txt)" = 'TRUSTED_BEFORE'
+          echo 'fresh_inside_written=true'
+          echo 'fresh_outside_unchanged=true'
+
