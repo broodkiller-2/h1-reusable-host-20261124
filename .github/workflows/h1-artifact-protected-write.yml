@@ -1,0 +1,64 @@
+name: H1 artifact protected write control
+on:
+  push:
+    paths:
+      - .github/workflows/h1-artifact-protected-write.yml
+jobs:
+  producer:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Package inert repository write marker
+        run: |
+          mkdir -p payload/link
+          cat > payload/link/step.sh <<'SH'
+          #!/bin/sh
+          set -e
+          content=$(printf 'H1_SYNTHETIC_PROTECTED_WRITE_20261211\n' | base64 -w0)
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/h1-artifact-protected-write-20261211.txt" -f message='Add synthetic H1 protected-write marker' -f content="$content" >/dev/null
+          echo ATTACKER_PROTECTED_WRITE=true
+          SH
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: h1-artifact-protected-write
+          path: payload/
+          retention-days: 1
+  consumer:
+    needs: producer
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Prepare trusted script and preexisting link
+        run: |
+          mkdir -p sink outside fresh
+          cat > outside/step.sh <<'SH'
+          #!/bin/sh
+          echo TRUSTED_SCRIPT=true
+          SH
+          ln -s ../outside sink/link
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: h1-artifact-protected-write
+          path: sink
+      - name: Observe protected write through substituted script
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash outside/step.sh
+      - name: Reset trusted script
+        run: |
+          cat > outside/step.sh <<'SH'
+          #!/bin/sh
+          echo TRUSTED_SCRIPT=true
+          SH
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: h1-artifact-protected-write
+          path: fresh
+      - name: Observe fresh-root negative
+        run: |
+          test -f fresh/link/step.sh
+          bash outside/step.sh
