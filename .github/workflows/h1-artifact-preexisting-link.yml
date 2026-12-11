@@ -1,0 +1,48 @@
+name: H1 artifact preexisting link control
+on:
+  push:
+    paths:
+      - .github/workflows/h1-artifact-preexisting-link.yml
+permissions:
+  contents: read
+jobs:
+  producer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Create synthetic untrusted artifact
+        run: |
+          mkdir -p payload/link
+          printf 'ATTACKER_MARKER\n' > payload/link/marker.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: h1-preexisting-link-control
+          path: payload/
+          retention-days: 1
+  consumer:
+    needs: producer
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Prepare synthetic protected sibling
+        run: |
+          mkdir -p sink outside fresh
+          printf 'TRUSTED_BEFORE\n' > outside/marker.txt
+          ln -s ../outside sink/link
+          test "$(cat outside/marker.txt)" = TRUSTED_BEFORE
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: h1-preexisting-link-control
+          path: sink
+      - name: Observe cross-job write
+        run: |
+          if [ "$(cat outside/marker.txt)" = ATTACKER_MARKER ]; then echo 'linked_outside_overwritten=true'; else echo 'linked_outside_overwritten=false'; fi
+          printf 'TRUSTED_BEFORE\n' > outside/marker.txt
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: h1-preexisting-link-control
+          path: fresh
+      - name: Observe fresh-root control
+        run: |
+          if [ "$(cat fresh/link/marker.txt)" = ATTACKER_MARKER ]; then echo 'fresh_inside_written=true'; else echo 'fresh_inside_written=false'; fi
+          if [ "$(cat outside/marker.txt)" = TRUSTED_BEFORE ]; then echo 'fresh_outside_unchanged=true'; else echo 'fresh_outside_unchanged=false'; fi
