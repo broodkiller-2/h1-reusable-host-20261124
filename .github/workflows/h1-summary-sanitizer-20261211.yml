@@ -1,0 +1,19 @@
+name: Owned summary renderer control
+on:
+  push:
+    paths:
+      - .github/workflows/h1-summary-sanitizer-20261211.yml
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Write harmless summary markers
+        run: |
+          cat <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          <b id="h1-summary-control">H1_SUMMARY_CONTROL_20261211</b>
+          <svg onload="window.__h1_summary_probe=1"></svg>
+          <a href="javascript:window.__h1_summary_link_probe=1">H1_SUMMARY_LINK_20261211</a>
+          EOF
