@@ -1,0 +1,9 @@
+solid H1_STL_POS_20261211<img src=x onerror=window.__H1_STL_FLAG__=1>
+facet normal 0 0 1
+ outer loop
+  vertex 0 0 0
+  vertex 1 0 0
+  vertex 0 1 0
+ endloop
+endfacet
+endsolid H1_STL_POS_20261211<img src=x onerror=window.__H1_STL_FLAG__=1>
