@@ -1,0 +1,13 @@
+name: 'H1_WFNAME_POSITIVE_20261211 <b>H1_WFNAME_BOLD</b> <svg onload="window.__h1WfName=1"></svg>'
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  control:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: printf 'H1_WFNAME_JOB_OK_20261211\n'
