@@ -1,0 +1,29 @@
+name: H1 fork artifact producer existing head
+on:
+  pull_request:
+    types: [reopened]
+jobs:
+  package:
+    if: github.event.pull_request.head.repo.owner.login == 'broodkiller-1' && github.event.pull_request.user.login == 'broodkiller-1'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Package only the account-1-owned marker
+        run: |
+          set -euo pipefail
+          test "$(cat h1-upload-control-broodkiller-1-20261127.txt)" = h1-owned-upload-control-20261127
+          mkdir -p payload/link
+          cp h1-upload-control-broodkiller-1-20261127.txt payload/link/config.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: h1-existing-fork-config
+          path: payload/
+          retention-days: 1
+
