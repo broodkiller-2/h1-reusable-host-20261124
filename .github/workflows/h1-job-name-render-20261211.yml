@@ -1,0 +1,18 @@
+name: H1 job name renderer probe
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: Inert display label
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  display:
+    name: ${{ inputs.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Inert control
+        run: echo 'H1_JOB_NAME_CONTROL_20261211'
