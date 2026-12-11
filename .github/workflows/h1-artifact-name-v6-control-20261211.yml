@@ -1,0 +1,27 @@
+name: Owned artifact v6 name control 20261211
+on:
+  push:
+    paths:
+      - '.github/workflows/h1-artifact-name-v6-control-20261211.yml'
+permissions:
+  contents: read
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    steps:
+      - run: "printf 'V6_FIRST_CONTROL_20261211\\n' > payload.txt"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: h1-v6-name-${{ github.run_id }}
+          path: payload.txt
+          overwrite: false
+  second:
+    needs: first
+    runs-on: ubuntu-latest
+    steps:
+      - run: "printf 'V6_SECOND_CONTROL_20261211\\n' > payload.txt"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: h1-v6-name-${{ github.run_id }}
+          path: payload.txt
+          overwrite: false
