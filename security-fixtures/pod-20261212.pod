@@ -1,9 +1,0 @@
-=pod
-
-L<javascript:window.__h1Pod=1>
-
-=for html <strong id="h1-pod-control">control</strong>
-
-=for html <img id="h1-pod-20261212" src="data:image/png;base64,AAAA" onerror="window.__h1Pod=1">
-
-=cut
