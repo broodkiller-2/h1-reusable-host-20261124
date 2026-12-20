@@ -1,0 +1,47 @@
+name: Owned PR artifact permission comparison
+on:
+  push:
+    branches: [h1-pr-artifact-perm-20261220]
+    paths: [.github/workflows/h1-pr-artifact-perm-20261220.yml]
+permissions: {}
+jobs:
+  positive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Write inert artifact with documented permission
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -X PUT \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2026-03-10" \
+            -H "Content-Type: application/json" \
+            --data '{"body":"owned-positive-marker-20261220"}' \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/pulls/113/artifacts/owned-positive-20261220")
+          echo "positive_write_http=$status"
+  negative:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      artifact-metadata: write
+    steps:
+      - name: Try inert artifact with metadata permission only
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -X PUT \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2026-03-10" \
+            -H "Content-Type: application/json" \
+            --data '{"body":"owned-negative-marker-20261220"}' \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/pulls/113/artifacts/owned-negative-20261220")
+          echo "negative_write_http=$status"
